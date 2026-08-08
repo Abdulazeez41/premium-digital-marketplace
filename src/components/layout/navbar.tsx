@@ -14,7 +14,7 @@ export async function Navbar() {
   const session = await getSession();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/50 bg-[#FFF8EC]/58 shadow-[0_10px_35px_rgba(31,31,31,0.05)] backdrop-blur-2xl">
+    <header className="sticky top-0 z-40 border-b border-white/50 bg-[#F7EAD6]/58 shadow-[0_10px_35px_rgba(31,31,31,0.05)] backdrop-blur-2xl">
       <Container className="flex h-20 items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-8 lg:flex">

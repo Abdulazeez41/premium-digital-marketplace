@@ -41,7 +41,7 @@ export async function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={item.label}
-                  className="liquid-glass inline-flex h-11 w-11 items-center justify-center rounded-full border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 hover:text-[#FFE4E9]"
+                  className="footer-social-link liquid-glass inline-flex h-11 w-11 items-center justify-center rounded-full transition-all"
                 >
                   {item.label.toLowerCase().includes("linkedin") ? (
                     <LinkedInLogo className="h-4 w-4" />

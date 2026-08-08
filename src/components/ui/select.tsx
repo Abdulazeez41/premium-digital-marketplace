@@ -15,7 +15,7 @@ export function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-11 w-full items-center justify-between rounded-2xl border border-[#ECECEC] bg-[#FFF8EC] px-4 text-sm text-[#1F1F1F]",
+        "flex h-11 w-full items-center justify-between rounded-2xl border border-[#ECECEC] bg-[#F7EAD6] px-4 text-sm text-[#1F1F1F]",
         className,
       )}
       {...props}
@@ -37,7 +37,7 @@ export function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         className={cn(
-          "z-50 overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#FFF8EC] shadow-xl",
+          "z-50 overflow-hidden rounded-2xl border border-[#ECECEC] bg-[#F7EAD6] shadow-xl",
           className,
         )}
         {...props}

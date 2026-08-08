@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
@@ -145,7 +145,7 @@ export default async function HomePage() {
                   </p>
                   <Button
                     asChild
-                    className="dark-keep-light-button border border-white/25 bg-white text-[#2B1017] shadow-[0_12px_30px_rgba(0,0,0,0.22)] hover:bg-[#FFF4F6] hover:text-[#661724]"
+                    className="dark-keep-light-button border border-white/25 bg-white text-[#2B1017] shadow-[0_12px_30px_rgba(0,0,0,0.22)] hover:bg-[#F2DFC4] hover:text-[#661724]"
                   >
                     <Link href={`/product/${data.featuredCourse.slug}`}>
                       Explore course
@@ -222,7 +222,7 @@ export default async function HomePage() {
               >
                 <CardContent className="space-y-5 p-6">
                   <span className="font-serif text-4xl leading-none text-[#7A1F2B]/25">
-                    â€œ
+                    Ã¢â‚¬Å“
                   </span>
                   <p className="-mt-4 text-sm leading-8 text-[#666666]">
                     {testimonial.quote}
