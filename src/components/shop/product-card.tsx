@@ -20,7 +20,7 @@ export function ProductCard({ product }: { product: ProductWithMedia }) {
   return (
     <Card className="group overflow-hidden rounded-[28px] transition-transform duration-300 hover:-translate-y-1">
       <Link href={`/product/${product.slug}`} className="block">
-        <div className="aspect-[4/5] overflow-hidden bg-[#F4EBED]">
+        <div className="aspect-[4/5] overflow-hidden bg-[#F4EBED]/70">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={cover}
@@ -74,7 +74,7 @@ export function ProductCard({ product }: { product: ProductWithMedia }) {
             />
             <Link
               href={`/product/${product.slug}`}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#ECECEC] text-[#1F1F1F] transition-colors hover:border-[#7A1F2B]/30 hover:text-[#7A1F2B]"
+              className="liquid-glass inline-flex h-10 w-10 items-center justify-center rounded-full border-white/60 text-[#181719] transition-colors hover:border-[#661724]/25 hover:text-[#661724]"
             >
               <ArrowRight className="h-4 w-4" />
             </Link>

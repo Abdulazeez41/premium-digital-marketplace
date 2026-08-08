@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -11,7 +11,13 @@ import { Button } from "@/components/ui/button";
 // Body: Inter or General Sans
 // Utility/mono: IBM Plex Mono
 
-const headline = (text: string) => text.split(" ");
+const normalizeHeroText = (text: string) =>
+  text
+    .replace(/\.([A-Z])/g, ". $1")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const headline = (text: string) => normalizeHeroText(text).split(" ");
 
 export function HeroSection({
   hero,
@@ -47,7 +53,7 @@ export function HeroSection({
   );
 
   return (
-    <section className="relative overflow-hidden bg-[#FBF7F2] py-20 sm:py-24 lg:py-28">
+    <section className="relative overflow-hidden py-10 sm:py-14 lg:py-16">
       {/* faint ledger-line texture */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.35]"
@@ -56,9 +62,9 @@ export function HeroSection({
             "repeating-linear-gradient(to bottom, transparent, transparent 39px, rgba(122,31,43,0.05) 40px)",
         }}
       />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(122,31,43,0.07),_transparent_40%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(102,23,36,0.12),_transparent_42%),radial-gradient(circle_at_bottom_left,_rgba(57,96,107,0.10),_transparent_38%)]" />
 
-      <div className="relative grid gap-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      <div className="relative grid gap-8 xl:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)] xl:items-stretch">
         {/* LEFT: editorial headline */}
         <motion.div
           initial="hidden"
@@ -69,14 +75,14 @@ export function HeroSection({
               transition: { staggerChildren: 0.045, delayChildren: 0.1 },
             },
           }}
-          className="space-y-8"
+          className="liquid-glass liquid-glass-strong min-w-0 space-y-8 rounded-[36px] p-6 sm:p-8 lg:p-10 xl:p-12"
         >
           <motion.div
             variants={{
               hidden: { opacity: 0, y: 10 },
               show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
             }}
-            className="inline-flex items-center gap-3 border-y border-[#7A1F2B]/20 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.28em] text-[#7A1F2B]"
+            className="inline-flex max-w-full flex-wrap items-center gap-2 border-y border-[#7A1F2B]/20 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#7A1F2B] sm:gap-3 sm:text-[11px] sm:tracking-[0.24em]"
           >
             <span>{content.editionLabel || "Edition No. 04"}</span>
             <span className="h-1 w-1 rounded-full bg-[#7A1F2B]/40" />
@@ -85,9 +91,9 @@ export function HeroSection({
             </span>
           </motion.div>
 
-          <div className="max-w-3xl">
+          <div className="max-w-none">
             <h1
-              className="font-serif text-4xl font-medium leading-[1.05] tracking-tight text-[#1F1F1F] sm:text-5xl lg:text-6xl"
+              className="break-words font-serif text-4xl font-medium leading-[1.05] tracking-tight text-[#1F1F1F] sm:text-5xl lg:text-6xl 2xl:text-7xl"
               style={{ fontFamily: "'Fraunces', Georgia, serif" }}
             >
               {words.map((word, i) => (
@@ -112,7 +118,7 @@ export function HeroSection({
                 hidden: { opacity: 0, y: 10 },
                 show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
               }}
-              className="mt-5 max-w-xl text-lg leading-8 text-[#666666]"
+              className="mt-5 max-w-2xl text-lg leading-8 text-[#666666]"
             >
               {content.subheading ||
                 "A curated marketplace for founders, operators, and ambitious creators."}
@@ -129,7 +135,7 @@ export function HeroSection({
             <Button
               asChild
               size="lg"
-              className="bg-[#7A1F2B] hover:bg-[#651A24]"
+              className="px-7"
             >
               <Link href={content.primaryCta?.href || "/shop"}>
                 {content.primaryCta?.label || "Enter the shop"}
@@ -139,7 +145,7 @@ export function HeroSection({
               asChild
               variant="ghost"
               size="lg"
-              className="text-[#7A1F2B] hover:bg-transparent hover:underline underline-offset-4"
+              className="text-[#661724] hover:bg-white/40 hover:no-underline"
             >
               <Link href={content.secondaryCta?.href || "/courses"}>
                 {content.secondaryCta?.label || "View the catalogue →"}
@@ -153,13 +159,13 @@ export function HeroSection({
               hidden: { opacity: 0 },
               show: { opacity: 1, transition: { duration: 0.6, delay: 0.3 } },
             }}
-            className="flex items-center gap-3 pt-2 font-mono text-xs uppercase tracking-[0.18em] text-[#8A8A8A]"
+            className="flex max-w-full flex-wrap items-center gap-3 pt-2 font-mono text-xs uppercase tracking-[0.16em] text-[#8A8A8A]"
           >
             <span className="flex h-1.5 w-1.5">
               <span className="h-full w-full animate-ping rounded-full bg-[#7A1F2B]/60" />
             </span>
             <span>Now enrolling -</span>
-            <div className="relative h-5 overflow-hidden">
+            <div className="relative h-5 min-w-0 max-w-full overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={tickerIndex}
@@ -181,15 +187,15 @@ export function HeroSection({
           initial={{ opacity: 0, y: 30, rotate: -2 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto w-full max-w-sm"
+          className="relative mx-auto w-full max-w-lg"
         >
-          <div className="relative rounded-[4px] border border-[#E4D9CE] bg-white px-8 pb-8 pt-10 shadow-[0_30px_80px_rgba(122,31,43,0.10)]">
+          <div className="liquid-glass liquid-glass-strong relative flex h-full min-h-[360px] flex-col justify-center rounded-[32px] border-white/60 px-6 pb-8 pt-10 sm:px-8">
             {/* perforation */}
             <div className="absolute -top-[9px] left-0 flex w-full justify-between px-4">
               {Array.from({ length: 12 }).map((_, i) => (
                 <span
                   key={i}
-                  className="h-[9px] w-[9px] rounded-full bg-[#FBF7F2]"
+                  className="h-[9px] w-[9px] rounded-full bg-white/70"
                 />
               ))}
             </div>
@@ -230,7 +236,7 @@ export function HeroSection({
             </div>
 
             <div className="mt-8 border-t border-[#EFE6DC] pt-4 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-[#B7A896]">
-              Verified · Premium Edition
+              Verified • Premium Edition
             </div>
           </div>
         </motion.div>
@@ -284,3 +290,6 @@ function SpinningSeal({ rating }: { rating: string }) {
     </div>
   );
 }
+
+
+

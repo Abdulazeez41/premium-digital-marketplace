@@ -1,23 +1,20 @@
 import { z } from "zod";
 
-const mailFromSchema = z
-  .string()
-  .trim()
-  .refine(
-    (value) => {
-      if (z.string().email().safeParse(value).success) return true;
+const mailFromSchema = z.string().trim().refine(
+  (value) => {
+    if (z.string().email().safeParse(value).success) return true;
 
-      const displayNameAddress = value.match(/^.+\s<([^<>\s]+)>$/);
-      return Boolean(
-        displayNameAddress &&
+    const displayNameAddress = value.match(/^.+\s<([^<>\s]+)>$/);
+    return Boolean(
+      displayNameAddress &&
         z.string().email().safeParse(displayNameAddress[1]).success,
-      );
-    },
-    {
-      message:
-        "MAIL_FROM must be an email address or a display name followed by <email@example.com>.",
-    },
-  );
+    );
+  },
+  {
+    message:
+      "MAIL_FROM must be an email address or a display name followed by <email@example.com>.",
+  },
+);
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),

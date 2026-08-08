@@ -1,6 +1,5 @@
-import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
-
+﻿import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 import { AppProvider } from "@/components/providers/app-provider";
@@ -8,25 +7,32 @@ import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { APP_NAME } from "@/lib/constants";
 
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const serif = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-serif",
-});
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: APP_NAME,
   description:
     "Premium ebooks, audiobooks, workbooks, and courses for modern founders and operators.",
+  icons: {
+    icon: "/favicon.png",
+    shortcut: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body className="min-h-screen bg-[#FAFAFA] font-sans text-[#1F1F1F] antialiased">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body className="min-h-screen font-sans text-[#181719] antialiased">
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}",
+          }}
+        />
         <AppProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />
@@ -38,3 +44,7 @@ export default function RootLayout({
     </html>
   );
 }
+
+
+
+

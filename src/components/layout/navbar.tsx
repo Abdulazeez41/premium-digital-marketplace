@@ -1,9 +1,10 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Menu } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { Logo } from "@/components/layout/logo";
 import { MiniCart } from "@/components/shop/mini-cart";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { NAV_LINKS } from "@/lib/constants";
@@ -13,7 +14,7 @@ export async function Navbar() {
   const session = await getSession();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#ECECEC]/70 bg-[#FAFAFA]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/50 bg-white/45 shadow-[0_10px_35px_rgba(31,31,31,0.05)] backdrop-blur-2xl">
       <Container className="flex h-20 items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-8 lg:flex">
@@ -21,13 +22,14 @@ export async function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm text-[#444444] transition-colors hover:text-[#7A1F2B]"
+              className="text-sm font-medium text-[#3F3A40] transition-colors hover:text-[#661724]"
             >
               {item.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           <div className="hidden sm:block">
             <MiniCart />
           </div>
@@ -66,7 +68,7 @@ export async function Navbar() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="rounded-2xl border border-[#ECECEC] px-4 py-3 text-sm font-medium text-[#1F1F1F]"
+                      className="liquid-glass rounded-2xl border-white/60 px-4 py-3 text-sm font-medium text-[#181719]"
                     >
                       {item.label}
                     </Link>
@@ -81,3 +83,5 @@ export async function Navbar() {
     </header>
   );
 }
+
+

@@ -14,6 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    fileParallelism: false,
     include: ["src/test/**/*.test.ts"],
     setupFiles: ["./src/test/setup.ts"],
     coverage: {

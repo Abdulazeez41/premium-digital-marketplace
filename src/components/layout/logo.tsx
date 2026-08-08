@@ -1,13 +1,24 @@
+﻿import Image from "next/image";
 import Link from "next/link";
 
-export function Logo() {
+import { cn } from "@/lib/utils";
+
+export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className="inline-flex items-center gap-3 text-[#1F1F1F]">
-      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#7A1F2B] text-lg font-semibold text-white">
-        PM
-      </span>
-      <span className="text-sm font-semibold uppercase tracking-[0.22em] text-[#7A1F2B]">
-        Premium Market
+    <Link
+      href="/"
+      aria-label="Premium Digital Marketplace home"
+      className={cn("inline-flex items-center", className)}
+    >
+      <span className="brand-logo-frame liquid-glass flex h-14 w-[180px] items-center justify-center rounded-[22px] px-3 py-2 transition-transform hover:scale-[1.02] sm:w-[210px]">
+        <Image
+          src="/logo.png"
+          alt="Premium Digital Marketplace"
+          width={220}
+          height={120}
+          priority
+          className="h-full w-full object-contain"
+        />
       </span>
     </Link>
   );

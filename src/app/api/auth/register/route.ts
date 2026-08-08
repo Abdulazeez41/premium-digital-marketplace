@@ -20,6 +20,9 @@ export async function POST(request: NextRequest) {
     return fail(parsed.error.issues[0]?.message || "Invalid request.", 400);
   }
 
+  // Validate mail settings before writing the user. Otherwise an invalid
+  // MAIL_FROM value creates an account, then fails while sending its email;
+  // a retry misleadingly receives the duplicate-account 409 response.
   let createdUserId: string | undefined;
   let verificationEmailSent = false;
 
@@ -72,9 +75,9 @@ export async function POST(request: NextRequest) {
     return ok({ id: user.id });
   } catch {
     if (createdUserId && !verificationEmailSent) {
-      await db.user
-        .delete({ where: { id: createdUserId } })
-        .catch(() => undefined);
+      // A verification-email failure (invalid SMTP credentials, provider quota,
+      // etc.) must not leave an unusable account that blocks a later retry.
+      await db.user.delete({ where: { id: createdUserId } }).catch(() => undefined);
     }
 
     await recordAuthAttempt({
