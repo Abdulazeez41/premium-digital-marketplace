@@ -6,7 +6,18 @@ export async function GET() {
   try {
     await requireApiAdminSession();
     const users = await db.user.findMany({
-      include: { orders: true, downloads: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        avatarUrl: true,
+        emailVerifiedAt: true,
+        createdAt: true,
+        updatedAt: true,
+        orders: true,
+        downloads: true,
+      },
       orderBy: { createdAt: "desc" },
     });
 

@@ -5,16 +5,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-full text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A1F2B]/30 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#661724]/30 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-[#7A1F2B] text-white shadow-sm hover:bg-[#651924]",
+        default: "liquid-button",
         outline:
-          "border border-[#ECECEC] bg-white text-[#1F1F1F] hover:border-[#7A1F2B]/30 hover:text-[#7A1F2B]",
-        secondary: "bg-[#F4EBED] text-[#7A1F2B] hover:bg-[#EBD9DE]",
-        ghost: "bg-transparent text-[#1F1F1F] hover:bg-[#F4F4F5]",
-        destructive: "bg-[#DC2626] text-white hover:bg-[#B91C1C]",
+          "liquid-glass border-white/60 bg-white/55 text-[#181719] shadow-sm hover:border-[#661724]/25 hover:text-[#661724]",
+        secondary: "border border-[#661724]/12 bg-[#F6E7EB]/80 text-[#55111D] shadow-sm hover:bg-[#EED5DC]",
+        ghost: "bg-transparent text-[#181719] hover:bg-white/50 hover:text-[#661724]",
+        destructive: "bg-[#B91C1C] text-white shadow-sm hover:bg-[#991B1B]",
       },
       size: {
         default: "h-11 px-5",
