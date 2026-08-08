@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 import { Container } from "@/components/layout/container";
 import { Logo } from "@/components/layout/logo";
@@ -43,9 +43,11 @@ export async function Footer() {
                   aria-label={item.label}
                   className="liquid-glass inline-flex h-11 w-11 items-center justify-center rounded-full border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 hover:text-[#FFE4E9]"
                 >
-                  <span className="text-xs font-bold uppercase tracking-[0.08em]">
-                    {item.label.toLowerCase().includes("linkedin") ? "in" : "X"}
-                  </span>
+                  {item.label.toLowerCase().includes("linkedin") ? (
+                    <LinkedInLogo className="h-4 w-4" />
+                  ) : (
+                    <XLogo className="h-4 w-4" />
+                  )}
                 </a>
               ))}
             </div>
@@ -97,5 +99,30 @@ export async function Footer() {
         </div>
       </Container>
     </footer>
+  );
+}
+
+function XLogo({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={className}
+      fill="currentColor"
+    >
+      <path d="M13.9 10.47 21.35 2h-1.77l-6.47 7.35L7.95 2H2l7.81 11.13L2 22h1.77l6.82-7.75L16.05 22H22l-8.1-11.53Zm-2.41 2.74-.79-1.1L4.4 3.31h2.7l5.08 7.1.79 1.1 6.61 9.25h-2.7l-5.39-7.55Z" />
+    </svg>
+  );
+}
+function LinkedInLogo({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={className}
+      fill="currentColor"
+    >
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm1.78 13.02H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z" />
+    </svg>
   );
 }

@@ -11,9 +11,9 @@ const buttonVariants = cva(
       variant: {
         default: "liquid-button",
         outline:
-          "liquid-glass border-white/60 bg-white/55 text-[#181719] shadow-sm hover:border-[#661724]/25 hover:text-[#661724]",
+          "liquid-glass border-white/60 bg-[#FFF8EC]/65 text-[#181719] shadow-sm hover:border-[#661724]/25 hover:text-[#661724]",
         secondary: "border border-[#661724]/12 bg-[#F6E7EB]/80 text-[#55111D] shadow-sm hover:bg-[#EED5DC]",
-        ghost: "bg-transparent text-[#181719] hover:bg-white/50 hover:text-[#661724]",
+        ghost: "bg-transparent text-[#181719] hover:bg-[#FFF8EC]/60 hover:text-[#661724]",
         destructive: "bg-[#B91C1C] text-white shadow-sm hover:bg-[#991B1B]",
       },
       size: {

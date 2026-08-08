@@ -23,7 +23,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "rounded-full px-4 py-2 text-sm font-medium text-[#666666] data-[state=active]:bg-white data-[state=active]:text-[#1F1F1F] data-[state=active]:shadow-sm",
+        "rounded-full px-4 py-2 text-sm font-medium text-[#666666] data-[state=active]:bg-[#FFF8EC] data-[state=active]:text-[#1F1F1F] data-[state=active]:shadow-sm",
         className,
       )}
       {...props}

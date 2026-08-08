@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -159,10 +159,10 @@ export function HeroSection({
               hidden: { opacity: 0 },
               show: { opacity: 1, transition: { duration: 0.6, delay: 0.3 } },
             }}
-            className="flex max-w-full flex-wrap items-center gap-3 pt-2 font-mono text-xs uppercase tracking-[0.16em] text-[#8A8A8A]"
+            className="hero-ticker flex max-w-full flex-wrap items-center gap-3 pt-2 font-mono text-xs uppercase tracking-[0.16em]"
           >
             <span className="flex h-1.5 w-1.5">
-              <span className="h-full w-full animate-ping rounded-full bg-[#7A1F2B]/60" />
+              <span className="hero-signal h-full w-full animate-ping rounded-full" />
             </span>
             <span>Now enrolling -</span>
             <div className="relative h-5 min-w-0 max-w-full overflow-hidden">
@@ -173,7 +173,7 @@ export function HeroSection({
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -16, opacity: 0 }}
                   transition={{ duration: 0.4, ease: "easeInOut" }}
-                  className="block whitespace-nowrap normal-case tracking-normal text-[#1F1F1F]"
+                  className="hero-ticker-item block whitespace-nowrap normal-case tracking-normal"
                 >
                   {tickerItems[tickerIndex]}
                 </motion.span>
@@ -189,26 +189,26 @@ export function HeroSection({
           transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="relative mx-auto w-full max-w-lg"
         >
-          <div className="liquid-glass liquid-glass-strong relative flex h-full min-h-[360px] flex-col justify-center rounded-[32px] border-white/60 px-6 pb-8 pt-10 sm:px-8">
+          <div className="hero-ticket liquid-glass liquid-glass-strong relative flex h-full min-h-[360px] flex-col justify-center rounded-[32px] border-white/60 px-6 pb-8 pt-10 sm:px-8">
             {/* perforation */}
             <div className="absolute -top-[9px] left-0 flex w-full justify-between px-4">
               {Array.from({ length: 12 }).map((_, i) => (
                 <span
                   key={i}
-                  className="h-[9px] w-[9px] rounded-full bg-white/70"
+                  className="hero-ticket-hole h-[9px] w-[9px] rounded-full"
                 />
               ))}
             </div>
-            <div className="absolute left-0 top-0 h-px w-full border-t border-dashed border-[#D8CABB]" />
+            <div className="hero-ticket-rule absolute left-0 top-0 h-px w-full border-t border-dashed" />
 
             {/* catalogue number + rotating seal */}
             <div className="mb-8 flex items-start justify-between">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8A8A8A]">
+                <p className="hero-ticket-muted font-mono text-[10px] uppercase tracking-[0.2em]">
                   Catalogue No.
                 </p>
                 <p
-                  className="font-mono text-2xl font-semibold text-[#1F1F1F]"
+                  className="hero-ticket-title font-mono text-2xl font-semibold"
                   style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                 >
                   {content.catalogNumber || "MP-2026-014"}
@@ -221,12 +221,12 @@ export function HeroSection({
             <div className="space-y-4">
               {stats.map((stat) => (
                 <div key={stat.label} className="flex items-baseline gap-2">
-                  <span className="whitespace-nowrap text-sm text-[#666666]">
+                  <span className="hero-ticket-muted whitespace-nowrap text-sm">
                     {stat.label}
                   </span>
-                  <span className="mb-[3px] flex-1 border-b border-dotted border-[#D8CABB]" />
+                  <span className="hero-ticket-rule mb-[3px] flex-1 border-b border-dotted" />
                   <span
-                    className="whitespace-nowrap font-mono text-sm font-semibold text-[#1F1F1F]"
+                    className="hero-ticket-title whitespace-nowrap font-mono text-sm font-semibold"
                     style={{ fontFamily: "'IBM Plex Mono', monospace" }}
                   >
                     {stat.value}
@@ -235,7 +235,7 @@ export function HeroSection({
               ))}
             </div>
 
-            <div className="mt-8 border-t border-[#EFE6DC] pt-4 text-center font-mono text-[10px] uppercase tracking-[0.22em] text-[#B7A896]">
+            <div className="hero-ticket-footer mt-8 border-t pt-4 text-center font-mono text-[10px] uppercase tracking-[0.22em]">
               Verified • Premium Edition
             </div>
           </div>
@@ -247,7 +247,7 @@ export function HeroSection({
 
 function SpinningSeal({ rating }: { rating: string }) {
   return (
-    <div className="relative h-16 w-16 shrink-0">
+    <div className="hero-seal relative h-16 w-16 shrink-0">
       <motion.svg
         viewBox="0 0 100 100"
         className="absolute inset-0 h-full w-full"
@@ -265,12 +265,12 @@ function SpinningSeal({ rating }: { rating: string }) {
           cy="50"
           r="48"
           fill="none"
-          stroke="#7A1F2B"
+          stroke="currentColor"
           strokeOpacity="0.25"
         />
         <text
           fontSize="8.2"
-          fill="#7A1F2B"
+          fill="currentColor"
           letterSpacing="2"
           fontFamily="'IBM Plex Mono', monospace"
         >
@@ -281,7 +281,7 @@ function SpinningSeal({ rating }: { rating: string }) {
       </motion.svg>
       <div className="absolute inset-0 flex items-center justify-center">
         <span
-          className="font-mono text-sm font-bold text-[#7A1F2B]"
+          className="font-mono text-sm font-bold"
           style={{ fontFamily: "'IBM Plex Mono', monospace" }}
         >
           {rating}
