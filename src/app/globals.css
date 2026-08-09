@@ -894,3 +894,59 @@ html.dark .cart-license-note {
   background: rgba(241, 184, 193, 0.12);
   color: #ffd8df;
 }
+/* sheet-and-landing-visibility-fix */
+.sheet-surface {
+  border-color: rgba(102, 23, 36, 0.14) !important;
+  background:
+    linear-gradient(145deg, rgba(244, 239, 230, 0.96), rgba(232, 224, 212, 0.9)),
+    #f4efe6 !important;
+  color: #181719 !important;
+}
+
+.sheet-close {
+  color: #5f5b61 !important;
+}
+
+.sheet-close:hover {
+  background: rgba(102, 23, 36, 0.1) !important;
+  color: #661724 !important;
+}
+
+html.dark .sheet-surface {
+  border-color: rgba(241, 184, 193, 0.18) !important;
+  background:
+    linear-gradient(145deg, rgba(31, 23, 29, 0.98), rgba(18, 14, 18, 0.96)),
+    #151116 !important;
+  color: #fff8ec !important;
+  box-shadow: -28px 0 80px rgba(0, 0, 0, 0.48) !important;
+}
+
+html.dark .sheet-close {
+  color: #e5cdd3 !important;
+}
+
+html.dark .sheet-close:hover {
+  background: rgba(241, 184, 193, 0.14) !important;
+  color: #ffd8df !important;
+}
+
+.landing-face,
+.landing-brain {
+  z-index: 2;
+}
+
+.landing-light-rays {
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.landing-flow-core::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  z-index: 1;
+  border-radius: 34px;
+  background: linear-gradient(145deg, rgba(255, 248, 236, 0.08), transparent 55%);
+  pointer-events: none;
+}

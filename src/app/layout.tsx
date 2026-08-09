@@ -13,8 +13,11 @@ export const metadata: Metadata = {
   description:
     "Premium ebooks, audiobooks, workbooks, and courses for modern founders and operators.",
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
     apple: "/apple-touch-icon.png",
   },
 };
