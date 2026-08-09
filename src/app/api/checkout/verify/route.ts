@@ -23,6 +23,12 @@ export async function POST(request: NextRequest) {
     if (!order) return fail("Order not found for reference.", 404);
     if (order.userId !== session.id && session.role !== "ADMIN")
       return fail("Forbidden", 403);
+    if (
+      verification.data.amount !== order.totalCents ||
+      verification.data.currency !== order.currency
+    ) {
+      return fail("Payment amount could not be verified.", 400);
+    }
 
     await grantOrderAccess(
       order.id,

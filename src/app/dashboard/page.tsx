@@ -20,7 +20,7 @@ export default async function DashboardPage() {
             Dashboard
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight">
-            Welcome back, {overview.user?.name}
+            Welcome back, {overview.user?.name || session?.name || "there"}
           </h1>
         </div>
         <LogoutButton variant="outline">Sign out</LogoutButton>

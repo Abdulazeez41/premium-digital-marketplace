@@ -24,7 +24,7 @@ export default async function AdminCouponsPage() {
                   {coupon.code}
                 </p>
                 <p className="text-sm text-[#666666]">
-                  {coupon.description || "No description"} · {coupon.type} ·{" "}
+                  {coupon.description || "No description"} Â· {coupon.type} Â·{" "}
                   {coupon.value}
                 </p>
               </div>

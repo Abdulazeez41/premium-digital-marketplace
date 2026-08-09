@@ -1,13 +1,18 @@
 import { notFound } from "next/navigation";
 
+import { getSession } from "@/lib/auth/session";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Container } from "@/components/layout/container";
 import { ProductGrid } from "@/components/shop/product-grid";
-import { AddToCartButton } from "@/components/shop/product-cta";
+import { AddToCartButton, BuyNowButton } from "@/components/shop/product-cta";
 import { ShareButton } from "@/components/shop/share-button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { getProductBySlug, getRelatedProducts } from "@/lib/services/catalog";
+import {
+  getProductBySlug,
+  getRelatedProducts,
+  hasPurchasedProduct,
+} from "@/lib/services/catalog";
 import { formatPrice } from "@/lib/utils";
 
 export default async function ProductDetailPage({
@@ -20,13 +25,25 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
-  const relatedProducts = await getRelatedProducts(
-    product.id,
-    product.categoryId,
-  );
+  const session = await getSession();
+  const hasPurchased = session
+    ? await hasPurchasedProduct(session.id, product.id)
+    : false;
+  const relatedProducts = hasPurchased
+    ? await getRelatedProducts(product.id, product.categoryId)
+    : [];
   const cover =
     product.productMedia.find((entry) => entry.role === "COVER")?.media.url ||
     "/next.svg";
+  const cartItem = {
+    productId: product.id,
+    title: product.title,
+    slug: product.slug,
+    coverImage: cover,
+    priceCents: product.priceCents,
+    type: product.type,
+    quantity: 1 as const,
+  };
 
   return (
     <Container className="space-y-14 py-12">
@@ -34,7 +51,7 @@ export default async function ProductDetailPage({
         <Breadcrumbs
           items={[
             { href: "/", label: "Home" },
-            { href: "/shop", label: "Shop" },
+            { href: "/shop", label: "Marketplace" },
             {
               href: `/category/${product.category.slug}`,
               label: product.category.name,
@@ -96,17 +113,8 @@ export default async function ProductDetailPage({
                 </div>
 
                 <div className="flex flex-wrap gap-3">
-                  <AddToCartButton
-                    item={{
-                      productId: product.id,
-                      title: product.title,
-                      slug: product.slug,
-                      coverImage: cover,
-                      priceCents: product.priceCents,
-                      type: product.type,
-                      quantity: 1,
-                    }}
-                  />
+                  <BuyNowButton item={cartItem} />
+                  <AddToCartButton item={cartItem} />
                   <ShareButton title={product.title} />
                 </div>
               </CardContent>
@@ -135,17 +143,23 @@ export default async function ProductDetailPage({
         </div>
       </div>
 
-      <section className="space-y-8">
-        <div className="max-w-3xl space-y-3">
-          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#7A1F2B]">
-            Related products
-          </p>
-          <h2 className="text-3xl font-semibold tracking-tight">
-            Continue exploring
-          </h2>
-        </div>
-        <ProductGrid products={relatedProducts} />
-      </section>
+      {hasPurchased && relatedProducts.length ? (
+        <section className="space-y-8">
+          <div className="max-w-3xl space-y-3">
+            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#7A1F2B]">
+              Purchased with this
+            </p>
+            <h2 className="text-3xl font-semibold tracking-tight">
+              Customers also found these useful
+            </h2>
+            <p className="text-sm leading-7 text-[#666666]">
+              Recommendations are shown after purchase so buyers can focus on
+              the product decision first, then explore useful next steps.
+            </p>
+          </div>
+          <ProductGrid products={relatedProducts} ctaMode="buy-now" />
+        </section>
+      ) : null}
     </Container>
   );
 }

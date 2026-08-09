@@ -16,10 +16,10 @@ export function CartView() {
     return (
       <Card>
         <CardContent className="p-10 text-center">
-          <p className="text-lg font-medium text-[#1F1F1F]">
+          <p className="text-lg font-medium cart-readable-title">
             Your cart is empty.
           </p>
-          <p className="mt-2 text-sm text-[#666666]">
+          <p className="mt-2 text-sm cart-readable-muted">
             Explore the marketplace to add premium digital products.
           </p>
           <Button asChild className="mt-6">
@@ -44,26 +44,26 @@ export function CartView() {
                   className="h-24 w-20 rounded-2xl object-cover"
                 />
                 <div className="space-y-1">
-                  <p className="text-lg font-semibold text-[#1F1F1F]">
+                  <p className="text-lg font-semibold cart-readable-title">
                     {item.title}
                   </p>
                   <p className="text-sm uppercase tracking-[0.2em] text-[#7A1F2B]">
                     {item.type}
                   </p>
-                  <p className="text-sm text-[#666666]">
+                  <p className="text-sm cart-readable-muted">
                     {formatPrice(item.priceCents)}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-3 self-start sm:self-center">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#ECECEC] bg-[#FAFAFA] px-4 py-2 text-sm font-medium text-[#1F1F1F]">
+                <div className="inline-flex items-center gap-2 rounded-full cart-readable-card border px-4 py-2 text-sm font-medium cart-readable-title">
                   <ShieldCheck className="h-4 w-4 text-[#7A1F2B]" />
                   <span>Single license</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => removeItem(item.productId)}
-                  className="rounded-full p-3 text-[#666666] hover:bg-[#F4F4F5]"
+                  className="rounded-full p-3 cart-readable-muted hover:bg-[#F4F4F5]"
                   aria-label={`Remove ${item.title} from cart`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -75,20 +75,20 @@ export function CartView() {
       </div>
       <Card className="h-fit">
         <CardContent className="space-y-5 p-6">
-          <h2 className="text-xl font-semibold text-[#1F1F1F]">
+          <h2 className="text-xl font-semibold cart-readable-title">
             Order summary
           </h2>
-          <div className="flex items-center justify-between text-sm text-[#666666]">
+          <div className="flex items-center justify-between text-sm cart-readable-muted">
             <span>Subtotal</span>
-            <span className="font-semibold text-[#1F1F1F]">
+            <span className="font-semibold cart-readable-title">
               {formatPrice(subtotalCents)}
             </span>
           </div>
-          <div className="flex items-center justify-between text-sm text-[#666666]">
+          <div className="flex items-center justify-between text-sm cart-readable-muted">
             <span>Delivery</span>
             <span className="font-semibold text-[#16A34A]">Instant access</span>
           </div>
-          <p className="rounded-2xl bg-[#F8F1F3] px-4 py-3 text-sm text-[#7A1F2B]">
+          <p className="cart-license-note rounded-2xl px-4 py-3 text-sm">
             Each digital product is limited to one license per checkout to
             prevent duplicate fulfillment.
           </p>

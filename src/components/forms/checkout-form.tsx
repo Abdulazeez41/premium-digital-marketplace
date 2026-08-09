@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -16,7 +17,23 @@ import { formatPrice } from "@/lib/utils";
 import { checkoutSchema } from "@/lib/validators/checkout";
 import { useCartStore, useCartTotals } from "@/store/cart-store";
 
+async function readApiResult(response: Response) {
+  const contentType = response.headers.get("content-type") || "";
+
+  if (contentType.includes("application/json")) {
+    return response.json();
+  }
+
+  const body = await response.text();
+  throw new Error(
+    response.status === 404
+      ? "Checkout endpoint was not found. Please restart the dev server and try again."
+      : body || "Unexpected checkout response.",
+  );
+}
+
 export function CheckoutForm({ reference }: { reference?: string }) {
+  const router = useRouter();
   const clearCart = useCartStore((state) => state.clearCart);
   const { items, subtotalCents } = useCartTotals();
   const form = useForm<z.input<typeof checkoutSchema>>({
@@ -48,7 +65,7 @@ export function CheckoutForm({ reference }: { reference?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const result = await response.json();
+      const result = await readApiResult(response);
       if (!response.ok)
         throw new Error(result.message || "Unable to initialize checkout.");
       return result.data as { authorizationUrl: string };
@@ -66,13 +83,14 @@ export function CheckoutForm({ reference }: { reference?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reference }),
       });
-      const result = await response.json();
+      const result = await readApiResult(response);
       if (!response.ok)
         throw new Error(result.message || "Payment verification failed.");
       return result.data;
     },
     onSuccess: () => {
       clearCart();
+      router.refresh();
       toast.success(
         "Payment verified. Your purchases are now available in your dashboard.",
       );
@@ -94,7 +112,7 @@ export function CheckoutForm({ reference }: { reference?: string }) {
             Your cart is empty.
           </p>
           <Button asChild>
-            <Link href="/shop">Go to shop</Link>
+            <Link href="/shop">Go to marketplace</Link>
           </Button>
         </CardContent>
       </Card>
@@ -139,7 +157,12 @@ export function CheckoutForm({ reference }: { reference?: string }) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="couponCode">Coupon code</Label>
-                <Input id="couponCode" {...form.register("couponCode")} />
+                <Input
+                  id="couponCode"
+                  placeholder="Optional"
+                  className="checkout-coupon-field"
+                  {...form.register("couponCode")}
+                />
               </div>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -163,6 +186,10 @@ export function CheckoutForm({ reference }: { reference?: string }) {
                 />
               </div>
             </div>
+            <p className="rounded-2xl border border-[#ECECEC] bg-white/60 px-4 py-3 text-sm leading-6 text-[#666666]">
+              Card, bank transfer, USSD, and supported wallet options are shown
+              on Paystack when they are enabled for your Paystack account.
+            </p>
             <Button
               className="w-full"
               disabled={
@@ -171,7 +198,7 @@ export function CheckoutForm({ reference }: { reference?: string }) {
             >
               {initializeMutation.isPending
                 ? "Redirecting to Paystack..."
-                : "Pay securely with Paystack"}
+                : "Continue to secure Paystack payment"}
             </Button>
           </form>
         </CardContent>

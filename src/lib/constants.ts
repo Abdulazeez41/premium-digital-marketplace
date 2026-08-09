@@ -5,13 +5,10 @@ export const SUPPORT_EMAIL =
   process.env.SUPPORT_EMAIL || "support@digitalmarketplace.dev";
 export const DEFAULT_CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || "NGN";
 export const NAV_LINKS = [
-  { href: "/shop", label: "Shop" },
+  { href: "/shop", label: "Marketplace" },
   { href: "/courses", label: "Courses" },
   { href: "/ebooks", label: "E-books" },
   { href: "/audiobooks", label: "Audiobooks" },
-  { href: "/workbooks", label: "Workbooks" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
 export const DASHBOARD_LINKS = [
   { href: "/dashboard", label: "Overview" },

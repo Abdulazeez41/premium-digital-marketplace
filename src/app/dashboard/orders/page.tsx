@@ -16,7 +16,7 @@ export default async function DashboardOrdersPage() {
             <div>
               <p className="font-semibold text-[#1F1F1F]">Order {order.id}</p>
               <p className="text-sm text-[#666666]">
-                {formatDate(order.createdAt)} · {order.items.length} items
+                {formatDate(order.createdAt)} Â· {order.items.length} items
               </p>
             </div>
             <div className="flex items-center gap-3">

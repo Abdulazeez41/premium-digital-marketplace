@@ -138,7 +138,7 @@ export function HeroSection({
               className="px-7"
             >
               <Link href={content.primaryCta?.href || "/shop"}>
-                {content.primaryCta?.label || "Enter the shop"}
+                {content.primaryCta?.label || "Enter the marketplace"}
               </Link>
             </Button>
             <Button
@@ -148,7 +148,7 @@ export function HeroSection({
               className="text-[#661724] hover:bg-white/40 hover:no-underline"
             >
               <Link href={content.secondaryCta?.href || "/courses"}>
-                {content.secondaryCta?.label || "View the catalogue →"}
+                {content.secondaryCta?.label || "View the catalogue â†’"}
               </Link>
             </Button>
           </motion.div>
@@ -236,7 +236,7 @@ export function HeroSection({
             </div>
 
             <div className="hero-ticket-footer mt-8 border-t pt-4 text-center font-mono text-[10px] uppercase tracking-[0.22em]">
-              Verified • Premium Edition
+              Verified â€¢ Premium Edition
             </div>
           </div>
         </motion.div>
@@ -275,7 +275,7 @@ function SpinningSeal({ rating }: { rating: string }) {
           fontFamily="'IBM Plex Mono', monospace"
         >
           <textPath href="#sealCircle" startOffset="0%">
-            VERIFIED EDITION • PREMIUM MARKETPLACE •
+            VERIFIED EDITION â€¢ PREMIUM MARKETPLACE â€¢
           </textPath>
         </text>
       </motion.svg>

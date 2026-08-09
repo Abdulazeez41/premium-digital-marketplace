@@ -14,7 +14,7 @@ export default async function AdminOrdersPage() {
               <div>
                 <p className="font-semibold text-[#1F1F1F]">{order.id}</p>
                 <p className="text-sm text-[#666666]">
-                  {order.user.name} · {formatDate(order.createdAt)} ·{" "}
+                  {order.user.name} Â· {formatDate(order.createdAt)} Â·{" "}
                   {order.status}
                 </p>
               </div>

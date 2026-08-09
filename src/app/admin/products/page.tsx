@@ -26,7 +26,7 @@ export default async function AdminProductsPage() {
                   {product.title}
                 </p>
                 <p className="text-sm text-[#666666]">
-                  {product.type} · {product.status} ·{" "}
+                  {product.type} Â· {product.status} Â·{" "}
                   {formatPrice(product.priceCents, product.currency)}
                 </p>
               </div>

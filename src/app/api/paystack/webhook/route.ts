@@ -14,14 +14,16 @@ export async function POST(request: NextRequest) {
 
   let payload: {
     event?: string;
-    data?: { reference?: string; status?: string };
+    data?: {
+      reference?: string;
+      status?: string;
+      amount?: number;
+      currency?: string;
+    };
   };
 
   try {
-    payload = JSON.parse(rawBody) as {
-      event?: string;
-      data?: { reference?: string; status?: string };
-    };
+    payload = JSON.parse(rawBody) as typeof payload;
   } catch {
     return new Response("Invalid payload", { status: 400 });
   }
@@ -38,6 +40,12 @@ export async function POST(request: NextRequest) {
     where: { paystackReference: payload.data.reference },
   });
   if (!order) return new Response("Order not found", { status: 404 });
+  if (
+    payload.data.amount !== order.totalCents ||
+    payload.data.currency !== order.currency
+  ) {
+    return new Response("Payment amount mismatch", { status: 400 });
+  }
 
   await grantOrderAccess(
     order.id,

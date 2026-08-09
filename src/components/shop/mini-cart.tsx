@@ -36,8 +36,8 @@ export function MiniCart() {
       </SheetTrigger>
       <SheetContent>
         <SheetHeader>
-          <h3 className="text-lg font-semibold text-[#1F1F1F]">Your cart</h3>
-          <p className="text-sm text-[#666666]">
+          <h3 className="cart-readable-title text-lg font-semibold">Your cart</h3>
+          <p className="cart-readable-muted text-sm">
             Review your items before checkout.
           </p>
         </SheetHeader>
@@ -46,14 +46,14 @@ export function MiniCart() {
             items.map((item) => (
               <div
                 key={item.productId}
-                className="flex items-start justify-between gap-4 rounded-2xl border border-[#ECECEC] p-4"
+                className="cart-readable-card flex items-start justify-between gap-4 rounded-2xl border p-4"
               >
                 <div>
-                  <p className="font-medium text-[#1F1F1F]">{item.title}</p>
+                  <p className="cart-readable-title font-medium">{item.title}</p>
                   <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#7A1F2B]">
                     {item.type}
                   </p>
-                  <p className="mt-2 text-sm text-[#666666]">
+                  <p className="cart-readable-muted mt-2 text-sm">
                     {formatPrice(item.priceCents)}
                   </p>
                 </div>
@@ -72,10 +72,10 @@ export function MiniCart() {
             </div>
           )}
         </div>
-        <div className="mt-6 space-y-4 border-t border-[#ECECEC] pt-6">
-          <div className="flex items-center justify-between text-sm text-[#666666]">
+        <div className="cart-readable-divider mt-6 space-y-4 border-t pt-6">
+          <div className="cart-readable-muted flex items-center justify-between text-sm">
             <span>Subtotal</span>
-            <span className="font-semibold text-[#1F1F1F]">
+            <span className="cart-readable-title font-semibold">
               {formatPrice(subtotalCents)}
             </span>
           </div>

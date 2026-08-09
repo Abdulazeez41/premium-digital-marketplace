@@ -25,7 +25,7 @@ export default async function ShopPage({
     <>
       <PageHero
         eyebrow="Marketplace"
-        title="Shop premium digital products"
+        title="Marketplace of premium digital products"
         description="Filter by category, search by topic, and discover products designed for immediate practical value."
       />
       <Container className="space-y-8 py-12">

@@ -169,6 +169,72 @@ export async function getRelatedProducts(
   });
 }
 
+
+export async function hasPurchasedProduct(userId: string, productId: string) {
+  const paidOrder = await db.order.findFirst({
+    where: {
+      userId,
+      status: "PAID",
+      items: { some: { productId } },
+    },
+    select: { id: true },
+  });
+
+  return Boolean(paidOrder);
+}
+
+export async function getPostPurchaseRecommendations(
+  userId: string,
+  productIds: string[],
+) {
+  const purchasedProducts = await db.product.findMany({
+    where: { id: { in: productIds } },
+    select: { id: true, categoryId: true, type: true },
+  });
+
+  const categoryIds = [...new Set(purchasedProducts.map((item) => item.categoryId))];
+  const types = [...new Set(purchasedProducts.map((item) => item.type))];
+
+  return db.product.findMany({
+    where: {
+      status: "PUBLISHED",
+      id: { notIn: productIds },
+      orderItems: {
+        none: {
+          order: {
+            userId,
+            status: "PAID",
+          },
+        },
+      },
+      OR: [
+        { categoryId: { in: categoryIds } },
+        { type: { in: types } },
+      ],
+    },
+    include: productInclude,
+    take: 4,
+    orderBy: [{ popularScore: "desc" }, { publishedAt: "desc" }],
+  });
+}
+
+export async function getPostPurchaseRecommendationsByReference(
+  userId: string,
+  reference: string,
+) {
+  const order = await db.order.findFirst({
+    where: { userId, paystackReference: reference },
+    include: { items: true },
+  });
+
+  if (!order) return [];
+
+  return getPostPurchaseRecommendations(
+    userId,
+    order.items.map((item) => item.productId),
+  );
+}
+
 export async function getCategories() {
   return db.category.findMany({ orderBy: { name: "asc" } });
 }

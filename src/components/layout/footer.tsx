@@ -67,7 +67,7 @@ export async function Footer() {
                 Categories
               </Link>
               <Link className="transition-colors hover:text-white" href="/shop">
-                Shop
+                Marketplace
               </Link>
             </div>
           </div>

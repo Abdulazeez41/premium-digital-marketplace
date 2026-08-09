@@ -15,7 +15,7 @@ export default async function AdminCustomersPage() {
                 <p className="text-sm text-[#666666]">{user.email}</p>
               </div>
               <p className="text-sm text-[#666666]">
-                Orders: {user.orders.length} · Downloads:{" "}
+                Orders: {user.orders.length} Â· Downloads:{" "}
                 {user.downloads.length}
               </p>
             </CardContent>

@@ -7,7 +7,13 @@ type ProductWithMedia = Product & {
   productMedia: (ProductMedia & { media: Media })[];
 };
 
-export function ProductGrid({ products }: { products: ProductWithMedia[] }) {
+export function ProductGrid({
+  products,
+  ctaMode = "cart",
+}: {
+  products: ProductWithMedia[];
+  ctaMode?: "cart" | "buy-now";
+}) {
   if (!products.length) {
     return (
       <div className="rounded-[28px] border border-dashed border-[#D7D7D7] bg-white p-10 text-center text-sm text-[#666666]">
@@ -19,7 +25,7 @@ export function ProductGrid({ products }: { products: ProductWithMedia[] }) {
   return (
     <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard key={product.id} product={product} ctaMode={ctaMode} />
       ))}
     </div>
   );

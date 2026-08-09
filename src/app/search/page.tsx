@@ -16,7 +16,7 @@ export default async function SearchPage({
     <>
       <PageHero
         eyebrow="Search"
-        title={query ? `Results for “${query}”` : "Search the marketplace"}
+        title={query ? `Results for â€œ${query}â€` : "Search the marketplace"}
         description="Explore the full catalog using topic-based search."
       />
       <Container className="py-12">

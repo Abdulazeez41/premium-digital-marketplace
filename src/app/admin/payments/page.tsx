@@ -19,7 +19,7 @@ export default async function AdminPaymentsPage() {
                   {payment.reference}
                 </p>
                 <p className="text-sm text-[#666666]">
-                  {payment.status} · {formatDate(payment.createdAt)}
+                  {payment.status} Â· {formatDate(payment.createdAt)}
                 </p>
               </div>
               <p className="font-semibold">

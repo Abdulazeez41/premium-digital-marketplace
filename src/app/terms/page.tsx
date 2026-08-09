@@ -15,7 +15,7 @@ export default function TermsPage() {
             Digital access
           </h2>
           <p>
-            Purchased products are licensed for the buyer’s own use unless
+            Purchased products are licensed for the buyerâ€™s own use unless
             otherwise stated. Access is granted after payment verification and
             may be revoked in cases of fraud or abuse.
           </p>
