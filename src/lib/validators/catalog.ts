@@ -52,3 +52,25 @@ export const homepageContentSchema = z.object({
   content: z.record(z.string(), z.any()),
   status: z.enum(["DRAFT", "PUBLISHED"]),
 });
+
+export const courseSchema = z.object({
+  difficulty: z.string().min(2).max(60).default("Intermediate"),
+  durationMinutes: z.coerce.number().int().min(0).default(0),
+  trailerUrl: z.string().url().optional().or(z.literal("")).nullable(),
+  outcomes: z.array(z.string().min(1)).default([]),
+});
+
+export const lessonSchema = z.object({
+  title: z.string().min(2).max(180),
+  slug: z.string().min(2).max(180).optional(),
+  description: z.string().min(3).max(500),
+  content: z.string().default(""),
+  videoUrl: z.string().default(""),
+  durationMinutes: z.coerce.number().int().min(0).default(10),
+  position: z.coerce.number().int().min(1).optional(),
+  isPreview: z.coerce.boolean().default(false),
+});
+
+export const lessonReorderSchema = z.object({
+  lessonIds: z.array(z.string().min(1)).min(1),
+});

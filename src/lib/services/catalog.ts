@@ -1,6 +1,6 @@
 import "server-only";
 
-import { Prisma, ProductType, UserRole } from "@prisma/client";
+import { Prisma, ProductMediaRole, ProductType, UserRole } from "@prisma/client";
 
 import { db } from "@/lib/db";
 import { calculatePercentage } from "@/lib/utils";
@@ -19,6 +19,7 @@ export type ProductFilters = {
 const productInclude = {
   category: true,
   productMedia: {
+    where: { role: { not: ProductMediaRole.DOWNLOAD } },
     include: { media: true },
     orderBy: { sortOrder: "asc" as const },
   },
@@ -242,7 +243,12 @@ export async function getCategories() {
 export async function getCategoryBySlug(slug: string) {
   return db.category.findUnique({
     where: { slug },
-    include: { products: { include: productInclude } },
+    include: {
+      products: {
+        where: { status: "PUBLISHED" },
+        include: productInclude,
+      },
+    },
   });
 }
 
@@ -357,22 +363,50 @@ export async function getUsersForAdmin() {
   });
 }
 
-export async function getOrdersForAdmin() {
-  return db.order.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      user: true,
-      items: { include: { product: true } },
-      payments: true,
-    },
-  });
+export async function getOrdersForAdmin(page = 1, pageSize = 15) {
+  const safePage = Math.max(1, page);
+  const [items, total] = await Promise.all([
+    db.order.findMany({
+      orderBy: { createdAt: "desc" },
+      skip: (safePage - 1) * pageSize,
+      take: pageSize,
+      include: {
+        user: true,
+        items: { include: { product: true } },
+        payments: true,
+      },
+    }),
+    db.order.count(),
+  ]);
+
+  return {
+    items,
+    total,
+    page: safePage,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
-export async function getProductsForAdmin() {
-  return db.product.findMany({
-    orderBy: { createdAt: "desc" },
-    include: productInclude,
-  });
+export async function getProductsForAdmin(page = 1, pageSize = 15) {
+  const safePage = Math.max(1, page);
+  const [items, total] = await Promise.all([
+    db.product.findMany({
+      orderBy: { createdAt: "desc" },
+      skip: (safePage - 1) * pageSize,
+      take: pageSize,
+      include: productInclude,
+    }),
+    db.product.count(),
+  ]);
+
+  return {
+    items,
+    total,
+    page: safePage,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function getCouponsForAdmin() {

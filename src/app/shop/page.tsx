@@ -1,7 +1,10 @@
+import { Suspense } from "react";
+
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { CatalogFilters } from "@/components/shop/catalog-filters";
 import { ProductGrid } from "@/components/shop/product-grid";
+import { PaginationControls } from "@/components/ui/pagination-controls";
 import { getCatalogProducts, getCategories } from "@/lib/services/catalog";
 
 export default async function ShopPage({
@@ -10,6 +13,9 @@ export default async function ShopPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const page =
+    typeof params.page === "string" ? Math.max(1, Number(params.page) || 1) : 1;
+
   const [categories, catalog] = await Promise.all([
     getCategories(),
     getCatalogProducts({
@@ -17,7 +23,7 @@ export default async function ShopPage({
       category:
         typeof params.category === "string" ? params.category : undefined,
       sort: typeof params.sort === "string" ? (params.sort as any) : "newest",
-      page: typeof params.page === "string" ? Number(params.page) : 1,
+      page,
     }),
   ]);
 
@@ -31,6 +37,14 @@ export default async function ShopPage({
       <Container className="space-y-8 py-12">
         <CatalogFilters categories={categories} />
         <ProductGrid products={catalog.products} />
+        <Suspense fallback={null}>
+          <PaginationControls
+            currentPage={catalog.page}
+            totalPages={catalog.totalPages}
+            totalItems={catalog.total}
+            itemLabel="products"
+          />
+        </Suspense>
       </Container>
     </>
   );

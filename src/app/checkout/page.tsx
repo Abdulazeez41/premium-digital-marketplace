@@ -1,8 +1,9 @@
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
-import { CheckoutForm } from "@/components/forms/checkout-form";
+import { CheckoutForm, InitialBillingDetails } from "@/components/forms/checkout-form";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { requireUserPageSession } from "@/lib/auth/guards";
+import { db } from "@/lib/db";
 import { getPostPurchaseRecommendationsByReference } from "@/lib/services/catalog";
 
 export default async function CheckoutPage({
@@ -12,11 +13,54 @@ export default async function CheckoutPage({
 }) {
   const session = await requireUserPageSession();
   const params = await searchParams;
-  const reference =
-    typeof params.reference === "string" ? params.reference : undefined;
-  const recommendations = reference
-    ? await getPostPurchaseRecommendationsByReference(session!.id, reference)
-    : [];
+  const rawRef = params.reference ?? params.trxref;
+  const reference = Array.isArray(rawRef)
+    ? rawRef[0]
+    : typeof rawRef === "string"
+      ? rawRef
+      : undefined;
+
+  const [recommendations, user, lastOrder] = await Promise.all([
+    reference
+      ? getPostPurchaseRecommendationsByReference(session!.id, reference)
+      : Promise.resolve([]),
+    db.user.findUnique({
+      where: { id: session!.id },
+      select: { name: true, email: true },
+    }),
+    db.order.findFirst({
+      where: { userId: session!.id },
+      orderBy: { createdAt: "desc" },
+      select: {
+        billingName: true,
+        billingEmail: true,
+        billingPhone: true,
+        billingAddressJson: true,
+      },
+    }),
+  ]);
+
+  const savedAddr = (lastOrder?.billingAddressJson || {}) as {
+    line1?: string;
+    line2?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+  };
+
+  const initialBilling: InitialBillingDetails = {
+    billingName: lastOrder?.billingName || user?.name || "",
+    billingEmail: lastOrder?.billingEmail || user?.email || "",
+    billingPhone: lastOrder?.billingPhone || "",
+    billingAddress: {
+      line1: savedAddr.line1 || "",
+      line2: savedAddr.line2 || "",
+      city: savedAddr.city || "",
+      state: savedAddr.state || "",
+      country: savedAddr.country || "Nigeria",
+    },
+    hasSavedOrder: Boolean(lastOrder),
+  };
 
   return (
     <>
@@ -30,7 +74,7 @@ export default async function CheckoutPage({
         }
       />
       <Container className="space-y-14 py-12">
-        <CheckoutForm reference={reference} />
+        <CheckoutForm reference={reference} initialBilling={initialBilling} />
 
         {reference && recommendations.length ? (
           <section className="space-y-8">

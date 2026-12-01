@@ -1,25 +1,13 @@
 import "server-only";
 
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { createSignedUrl } from "@/lib/storage/signed-url";
+import crypto from "crypto";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { createSignedUrl, getS3Client } from "@/lib/storage/signed-url";
 import { createClient } from "@supabase/supabase-js";
 import { promises as fs } from "fs";
 import path from "path";
 
 import { getEnv } from "@/lib/env";
-
-function getS3Client() {
-  const env = getEnv();
-  return new S3Client({
-    region: env.STORAGE_REGION,
-    endpoint: env.STORAGE_ENDPOINT,
-    forcePathStyle: true,
-    credentials: {
-      accessKeyId: env.STORAGE_ACCESS_KEY_ID,
-      secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY,
-    },
-  });
-}
 
 function getSupabaseClient() {
   const env = getEnv();
@@ -34,9 +22,10 @@ export async function uploadBuffer(input: {
   buffer: Buffer;
 }) {
   const env = getEnv();
-  const storageKey = `${Date.now()}-${input.fileName}`;
+  const safeName = path.basename(input.fileName).replace(/[^a-zA-Z0-9._-]/g, "_");
+  const storageKey = `${Date.now()}-${crypto.randomUUID()}-${safeName}`;
 
-  if (env.STORAGE_DRIVER === "r2") {
+  if (env.STORAGE_DRIVER === "r2" || env.STORAGE_DRIVER === "s3") {
     const client = getS3Client();
     await client.send(
       new PutObjectCommand({
@@ -75,7 +64,7 @@ export async function uploadBuffer(input: {
 
 export async function getDownloadUrl(storageKey: string) {
   const env = getEnv();
-  if (env.STORAGE_DRIVER === "r2") {
+  if (env.STORAGE_DRIVER === "r2" || env.STORAGE_DRIVER === "s3") {
     return createSignedUrl(storageKey);
   }
   if (env.STORAGE_DRIVER === "supabase") {

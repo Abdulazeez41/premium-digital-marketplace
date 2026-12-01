@@ -1,29 +1,37 @@
-import { CoursePlayer } from "@/components/dashboard/course-player";
-import { Card, CardContent } from "@/components/ui/card";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
-import { getDashboardOverview } from "@/lib/services/catalog";
+import { getStudentEnrolledCourses } from "@/lib/services/course";
+import { MultiCourseDashboard } from "@/components/dashboard/multi-course-dashboard";
+
+export const metadata = {
+  title: "My Courses | Dashboard",
+  description: "Access your enrolled masterclasses, track lesson progress, and earn verified credentials.",
+};
 
 export default async function DashboardCoursesPage() {
   const session = await getSession();
-  const overview = await getDashboardOverview(session!.id);
-  const firstCourse = overview.progress[0]?.course;
 
-  if (!firstCourse) {
-    return (
-      <Card>
-        <CardContent className="p-8 text-center text-sm text-[#666666]">
-          You have not purchased any courses yet.
-        </CardContent>
-      </Card>
-    );
+  if (!session) {
+    redirect("/login?next=/dashboard/courses");
   }
+
+  const courses = await getStudentEnrolledCourses(session.id);
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Continue learning
-      </h1>
-      <CoursePlayer lessons={firstCourse.lessons} />
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight text-[#1F1F1F]">
+          Course Academy
+        </h1>
+        <p className="text-sm text-[#666666] mt-1">
+          Continue your learning journey across all enrolled courses and certifications.
+        </p>
+      </div>
+
+      <MultiCourseDashboard
+        courses={courses}
+        studentName={session.name || "Student"}
+      />
     </div>
   );
 }

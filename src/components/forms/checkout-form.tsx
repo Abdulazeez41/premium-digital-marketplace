@@ -2,9 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import {
+  BookOpen,
+  CheckCircle2,
+  Download,
+  Loader2,
+  Receipt,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -16,6 +24,20 @@ import { Label } from "@/components/ui/label";
 import { formatPrice } from "@/lib/utils";
 import { checkoutSchema } from "@/lib/validators/checkout";
 import { useCartStore, useCartTotals } from "@/store/cart-store";
+
+export interface InitialBillingDetails {
+  billingName: string;
+  billingEmail: string;
+  billingPhone: string;
+  billingAddress: {
+    line1: string;
+    line2?: string;
+    city: string;
+    state: string;
+    country: string;
+  };
+  hasSavedOrder: boolean;
+}
 
 async function readApiResult(response: Response) {
   const contentType = response.headers.get("content-type") || "";
@@ -32,7 +54,13 @@ async function readApiResult(response: Response) {
   );
 }
 
-export function CheckoutForm({ reference }: { reference?: string }) {
+export function CheckoutForm({
+  reference,
+  initialBilling,
+}: {
+  reference?: string;
+  initialBilling?: InitialBillingDetails;
+}) {
   const router = useRouter();
   const clearCart = useCartStore((state) => state.clearCart);
   const { items, subtotalCents } = useCartTotals();
@@ -40,15 +68,15 @@ export function CheckoutForm({ reference }: { reference?: string }) {
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       items,
-      billingName: "",
-      billingEmail: "",
-      billingPhone: "",
+      billingName: initialBilling?.billingName || "",
+      billingEmail: initialBilling?.billingEmail || "",
+      billingPhone: initialBilling?.billingPhone || "",
       billingAddress: {
-        line1: "",
-        line2: "",
-        city: "",
-        state: "",
-        country: "Nigeria",
+        line1: initialBilling?.billingAddress.line1 || "",
+        line2: initialBilling?.billingAddress.line2 || "",
+        city: initialBilling?.billingAddress.city || "",
+        state: initialBilling?.billingAddress.state || "",
+        country: initialBilling?.billingAddress.country || "Nigeria",
       },
       couponCode: "",
     },
@@ -68,13 +96,27 @@ export function CheckoutForm({ reference }: { reference?: string }) {
       const result = await readApiResult(response);
       if (!response.ok)
         throw new Error(result.message || "Unable to initialize checkout.");
-      return result.data as { authorizationUrl: string };
+      return result.data as {
+        authorizationUrl?: string;
+        isFree?: boolean;
+        redirectTo?: string;
+      };
     },
     onSuccess: (data) => {
-      window.location.href = data.authorizationUrl;
+      if (data.isFree) {
+        clearCart();
+        toast.success("Order confirmed! Your products are now ready.");
+        router.push(data.redirectTo || "/dashboard/orders");
+        return;
+      }
+      if (data.authorizationUrl) {
+        window.location.href = data.authorizationUrl;
+      }
     },
     onError: (error) => toast.error(error.message),
   });
+
+  const hasVerified = useRef(false);
 
   const verifyMutation = useMutation({
     mutationFn: async () => {
@@ -99,12 +141,91 @@ export function CheckoutForm({ reference }: { reference?: string }) {
   });
 
   useEffect(() => {
-    if (reference) {
+    if (reference && !hasVerified.current) {
+      hasVerified.current = true;
       verifyMutation.mutate();
     }
-  }, [reference, verifyMutation]);
+  }, [reference]);
 
-  if (!items.length && !reference) {
+  // Dedicated Post-Payment Verification & Instant Access Screen
+  if (reference) {
+    return (
+      <Card>
+        <CardContent className="mx-auto max-w-xl space-y-6 p-8 text-center">
+          {verifyMutation.isPending ? (
+            <>
+              <Loader2 className="mx-auto h-12 w-12 animate-spin text-[#7A1F2B]" />
+              <div className="space-y-2">
+                <h2 className="text-2xl font-semibold text-[#1F1F1F]">
+                  Confirming your payment...
+                </h2>
+                <p className="text-sm text-[#666666]">
+                  Reference: <span className="font-mono">{reference}</span>
+                </p>
+              </div>
+            </>
+          ) : verifyMutation.isError ? (
+            <>
+              <div className="space-y-2">
+                <h2 className="text-2xl font-semibold text-[#DC2626]">
+                  Payment Verification Issue
+                </h2>
+                <p className="text-sm text-[#666666]">
+                  {verifyMutation.error.message}
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button onClick={() => verifyMutation.mutate()}>
+                  Retry Verification
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/dashboard/orders">Check My Orders</Link>
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                <CheckCircle2 className="h-9 w-9" />
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-2xl font-semibold text-[#1F1F1F]">
+                  Payment Confirmed!
+                </h2>
+                <p className="text-sm text-[#666666]">
+                  Your access has been unlocked and a receipt has been sent to
+                  your email. Reference:{" "}
+                  <span className="font-mono text-[#1F1F1F]">{reference}</span>
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Button asChild>
+                  <Link href="/dashboard/courses">
+                    <BookOpen className="mr-2 h-4 w-4" />
+                    Go to My Courses
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/dashboard/downloads">
+                    <Download className="mr-2 h-4 w-4" />
+                    Go to Downloads
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/dashboard/orders">
+                    <Receipt className="mr-2 h-4 w-4" />
+                    Order Receipt
+                  </Link>
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!items.length) {
     return (
       <Card>
         <CardContent className="space-y-4 p-8 text-center">
@@ -123,6 +244,17 @@ export function CheckoutForm({ reference }: { reference?: string }) {
     <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
       <Card>
         <CardContent className="p-6 sm:p-8">
+          {initialBilling?.hasSavedOrder ? (
+            <div className="mb-6 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-800">
+              <Sparkles className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>
+                Your billing details have been pre-filled from your previous
+                order. You can update them anytime or proceed directly to
+                payment.
+              </span>
+            </div>
+          ) : null}
+
           <form
             className="space-y-6"
             onSubmit={form.handleSubmit((values) =>
@@ -227,11 +359,6 @@ export function CheckoutForm({ reference }: { reference?: string }) {
               </span>
             </div>
           </div>
-          {reference ? (
-            <p className="rounded-2xl bg-[#DCFCE7] px-4 py-3 text-sm text-[#166534]">
-              Verifying payment reference: {reference}
-            </p>
-          ) : null}
         </CardContent>
       </Card>
     </div>

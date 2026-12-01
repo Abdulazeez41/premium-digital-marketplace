@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getSession } from "@/lib/auth/session";
@@ -7,6 +8,7 @@ import { ProductGrid } from "@/components/shop/product-grid";
 import { AddToCartButton, BuyNowButton } from "@/components/shop/product-cta";
 import { ShareButton } from "@/components/shop/share-button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   getProductBySlug,
@@ -112,9 +114,30 @@ export default async function ProductDetailPage({
                   ) : null}
                 </div>
 
-                <div className="flex flex-wrap gap-3">
-                  <BuyNowButton item={cartItem} />
-                  <AddToCartButton item={cartItem} />
+                <div className="flex flex-wrap items-center gap-3">
+                  {hasPurchased ? (
+                    <>
+                      {product.type === "COURSE" ? (
+                        <Button asChild className="px-6">
+                          <Link href={`/learn/${product.slug}`}>
+                            Launch Learning Studio
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button asChild className="px-6">
+                          <Link href="/dashboard/downloads">
+                            Go to Downloads
+                          </Link>
+                        </Button>
+                      )}
+                      <Badge variant="success">Owned</Badge>
+                    </>
+                  ) : (
+                    <>
+                      <BuyNowButton item={cartItem} />
+                      <AddToCartButton item={cartItem} />
+                    </>
+                  )}
                   <ShareButton title={product.title} />
                 </div>
               </CardContent>

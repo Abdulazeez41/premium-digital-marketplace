@@ -6,7 +6,7 @@ import { createAuditLog } from "@/lib/audit";
 import { checkoutSchema } from "@/lib/validators/checkout";
 import { fail, ok } from "@/lib/http";
 import { initializePaystackTransaction } from "@/lib/payments/paystack";
-import { createPendingOrder } from "@/lib/services/checkout";
+import { createPendingOrder, grantOrderAccess } from "@/lib/services/checkout";
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,11 +20,30 @@ export async function POST(request: NextRequest) {
       );
 
     const { order } = await createPendingOrder(session.id, parsed.data);
+
+    if (order.totalCents === 0) {
+      await grantOrderAccess(order.id, { isFree: true });
+      await createAuditLog({
+        userId: session.id,
+        action: "checkout.free_completed",
+        entityType: "Order",
+        entityId: order.id,
+      });
+
+      return ok({
+        orderId: order.id,
+        reference: order.paystackReference,
+        isFree: true,
+        redirectTo: "/dashboard/orders",
+        totalCents: 0,
+      });
+    }
+
     const initialized = await initializePaystackTransaction({
       email: parsed.data.billingEmail,
       amountCents: order.totalCents,
       reference: order.paystackReference!,
-      callbackUrl: `${APP_URL}/checkout?reference=${order.paystackReference}`,
+      callbackUrl: `${APP_URL}/checkout`,
       metadata: {
         orderId: order.id,
         userId: session.id,

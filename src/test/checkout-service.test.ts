@@ -154,7 +154,10 @@ describe('checkout service integration logic', () => {
 
   it('grants downloads, course access, payment updates, and fulfillment side effects for a paid order', async () => {
     const transaction = {
-      order: { update: vi.fn().mockResolvedValue(undefined) },
+      order: {
+        update: vi.fn().mockResolvedValue(undefined),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
       payment: { updateMany: vi.fn().mockResolvedValue(undefined) },
       coupon: { update: vi.fn().mockResolvedValue(undefined) },
       download: { upsert: vi.fn().mockResolvedValue(undefined) },
@@ -199,9 +202,9 @@ describe('checkout service integration logic', () => {
         where: { id: 'order_paid_1' },
       }),
     );
-    expect(transaction.order.update).toHaveBeenCalledWith(
+    expect(transaction.order.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { id: 'order_paid_1' },
+        where: { id: 'order_paid_1', status: { not: 'PAID' } },
         data: expect.objectContaining({ status: 'PAID' }),
       }),
     );

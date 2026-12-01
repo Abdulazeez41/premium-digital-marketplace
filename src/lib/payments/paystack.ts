@@ -78,9 +78,19 @@ export function verifyPaystackSignature(
   signature: string | null,
 ) {
   if (!signature) return false;
+  const env = getEnv();
+  const secret = env.PAYSTACK_WEBHOOK_SECRET || env.PAYSTACK_SECRET_KEY;
   const hash = crypto
-    .createHmac("sha512", getEnv().PAYSTACK_WEBHOOK_SECRET)
+    .createHmac("sha512", secret)
     .update(rawBody)
     .digest("hex");
-  return hash === signature;
+
+  const hashBuffer = Buffer.from(hash, "utf8");
+  const signatureBuffer = Buffer.from(signature, "utf8");
+
+  if (hashBuffer.length !== signatureBuffer.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(hashBuffer, signatureBuffer);
 }

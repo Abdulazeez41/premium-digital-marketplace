@@ -57,6 +57,15 @@ export async function sendReceiptEmail(email: string, orderNumber: string) {
   });
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 export async function sendContactNotification(input: {
   name: string;
   email: string;
@@ -64,12 +73,17 @@ export async function sendContactNotification(input: {
   message: string;
 }) {
   const env = getEnv();
+  const safeName = escapeHtml(input.name);
+  const safeEmail = escapeHtml(input.email);
+  const safeSubject = escapeHtml(input.subject);
+  const safeMessage = escapeHtml(input.message).replace(/\n/g, "<br/>");
+
   await getTransport().sendMail({
     from: env.MAIL_FROM,
     to: env.SUPPORT_EMAIL,
     replyTo: input.email,
-    subject: `Contact form: ${input.subject}`,
-    html: `<p><strong>Name:</strong> ${input.name}</p><p><strong>Email:</strong> ${input.email}</p><p>${input.message}</p>`,
+    subject: `Contact form: ${safeSubject}`,
+    html: `<p><strong>Name:</strong> ${safeName}</p><p><strong>Email:</strong> ${safeEmail}</p><p>${safeMessage}</p>`,
   });
 }
 

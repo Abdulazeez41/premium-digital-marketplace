@@ -34,9 +34,12 @@ export function LoginForm() {
     }
 
     toast.success("Welcome back.");
-    router.push(
-      searchParams.get("next") || result.data.redirectTo || "/dashboard",
-    );
+    const nextParam = searchParams.get("next");
+    const safeNext =
+      nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+        ? nextParam
+        : result.data.redirectTo || "/dashboard";
+    router.push(safeNext);
     router.refresh();
   });
 

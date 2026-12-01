@@ -49,6 +49,7 @@ describe('checkout verification and webhook routes', () => {
         status: 'success',
         reference: 'paystack_ref_123',
         amount: 125_000,
+        currency: 'NGN',
       },
     });
     mocks.paystack.verifyPaystackSignature.mockReturnValue(true);
@@ -59,6 +60,8 @@ describe('checkout verification and webhook routes', () => {
       id: 'order_1',
       userId: 'user_1',
       paystackReference: 'paystack_ref_123',
+      totalCents: 125_000,
+      currency: 'NGN',
     });
 
     const response = await verifyCheckoutPOST(

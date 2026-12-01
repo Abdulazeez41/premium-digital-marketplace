@@ -1,10 +1,13 @@
 "use client";
 
 import { Category, Media, Product, ProductMedia } from "@prisma/client";
+import { FileText, Image as ImageIcon, Paperclip, X } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { MediaPickerModal } from "@/components/admin/media-picker-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,10 +35,20 @@ export function ProductEditorForm({
   const coverMedia = product?.productMedia.find(
     (entry) => entry.role === "COVER",
   );
-  const downloadMediaIds =
+  const initialDownloads =
     product?.productMedia
       .filter((entry) => entry.role === "DOWNLOAD")
-      .map((entry) => entry.mediaId) || [];
+      .map((entry) => entry.media) || [];
+  const downloadMediaIds = initialDownloads.map((m) => m.id);
+
+  const [selectedCover, setSelectedCover] = useState<Media | null>(
+    coverMedia?.media || null,
+  );
+  const [selectedDownloads, setSelectedDownloads] =
+    useState<Media[]>(initialDownloads);
+  const [pickerMode, setPickerMode] = useState<"cover" | "downloads" | null>(
+    null,
+  );
 
   const form = useForm<any>({
     defaultValues: {
@@ -197,9 +210,51 @@ export function ProductEditorForm({
             {...form.register("popularScore", { valueAsNumber: true })}
           />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="coverMediaId">Cover media ID</Label>
-          <Input id="coverMediaId" {...form.register("coverMediaId")} />
+        <div className="space-y-2 md:col-span-2">
+          <Label>Cover Image</Label>
+          <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-[#ECECEC] bg-[#FAFAFA] p-3">
+            {selectedCover ? (
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={selectedCover.url}
+                  alt={selectedCover.altText || selectedCover.fileName}
+                  className="h-14 w-14 rounded-xl object-cover border border-[#ECECEC]"
+                />
+                <div className="text-xs">
+                  <p className="font-semibold text-[#1F1F1F]">
+                    {selectedCover.fileName}
+                  </p>
+                  <p className="text-[#666666] font-mono">{selectedCover.id}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCover(null);
+                    form.setValue("coverMediaId", "");
+                  }}
+                  className="p-1 text-[#666666] hover:text-rose-600 cursor-pointer"
+                  title="Remove cover"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <span className="text-xs text-[#666666]">
+                No cover image selected.
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPickerMode("cover")}
+            >
+              <ImageIcon className="mr-1.5 h-3.5 w-3.5" />
+              {selectedCover ? "Change Cover" : "Choose Cover Image"}
+            </Button>
+          </div>
+          <input type="hidden" {...form.register("coverMediaId")} />
         </div>
         <div className="space-y-2 md:col-span-2">
           <Label htmlFor="excerpt">Excerpt</Label>
@@ -214,13 +269,56 @@ export function ProductEditorForm({
           <Textarea id="featuresText" {...form.register("featuresText")} />
         </div>
         <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="downloadMediaIdsText">
-            Download media IDs (comma separated)
-          </Label>
-          <Input
-            id="downloadMediaIdsText"
-            {...form.register("downloadMediaIdsText")}
-          />
+          <div className="flex items-center justify-between">
+            <Label>Downloadable Files (Ebooks, Workbooks, Audiobooks, Bonuses)</Label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPickerMode("downloads")}
+            >
+              <Paperclip className="mr-1.5 h-3.5 w-3.5" />
+              Attach Download Files
+            </Button>
+          </div>
+
+          {selectedDownloads.length > 0 ? (
+            <div className="flex flex-wrap gap-2 rounded-2xl border border-[#ECECEC] bg-[#FAFAFA] p-3">
+              {selectedDownloads.map((item) => (
+                <div
+                  key={item.id}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#ECECEC] bg-white px-3 py-1.5 text-xs"
+                >
+                  <FileText className="h-3.5 w-3.5 text-[#7A1F2B]" />
+                  <span className="font-medium text-[#1F1F1F]">
+                    {item.fileName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = selectedDownloads.filter(
+                        (d) => d.id !== item.id,
+                      );
+                      setSelectedDownloads(next);
+                      form.setValue(
+                        "downloadMediaIdsText",
+                        next.map((d) => d.id).join(", "),
+                      );
+                    }}
+                    className="text-[#666666] hover:text-rose-600 cursor-pointer"
+                    title="Remove file"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-[#E4E4E7] p-3 text-xs text-[#666666]">
+              No downloadable files attached yet.
+            </p>
+          )}
+          <input type="hidden" {...form.register("downloadMediaIdsText")} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="seoTitle">SEO title</Label>
@@ -238,6 +336,38 @@ export function ProductEditorForm({
             ? "Update product"
             : "Create product"}
       </Button>
+
+      <MediaPickerModal
+        isOpen={pickerMode !== null}
+        onClose={() => setPickerMode(null)}
+        multiple={pickerMode === "downloads"}
+        allowedKinds={pickerMode === "cover" ? ["IMAGE"] : undefined}
+        initialSelectedIds={
+          pickerMode === "cover"
+            ? selectedCover
+              ? [selectedCover.id]
+              : []
+            : selectedDownloads.map((d) => d.id)
+        }
+        title={
+          pickerMode === "cover"
+            ? "Select Product Cover Image"
+            : "Attach Downloadable Product Files"
+        }
+        onSelect={(items) => {
+          if (pickerMode === "cover") {
+            const cover = items[0] || null;
+            setSelectedCover(cover);
+            form.setValue("coverMediaId", cover ? cover.id : "");
+          } else if (pickerMode === "downloads") {
+            setSelectedDownloads(items);
+            form.setValue(
+              "downloadMediaIdsText",
+              items.map((d) => d.id).join(", "),
+            );
+          }
+        }}
+      />
     </form>
   );
 }

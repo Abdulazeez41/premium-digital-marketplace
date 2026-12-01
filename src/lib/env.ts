@@ -32,7 +32,7 @@ const envSchema = z.object({
   // `Premium Marketplace <no-reply@example.com>`.
   MAIL_FROM: mailFromSchema,
   STORAGE_DRIVER: z
-    .enum(["r2", "supabase", "filesystem"])
+    .enum(["r2", "s3", "supabase", "filesystem"])
     .default("filesystem"),
   STORAGE_BUCKET: z.string().optional().default(""),
   STORAGE_REGION: z.string().optional().default("auto"),
@@ -45,6 +45,11 @@ const envSchema = z.object({
   SUPPORT_EMAIL: z.string().email().default("support@digitalmarketplace.dev"),
 });
 
+let cachedEnv: z.infer<typeof envSchema> | null = null;
+
 export function getEnv() {
-  return envSchema.parse(process.env);
+  if (!cachedEnv || process.env.NODE_ENV === "test") {
+    cachedEnv = envSchema.parse(process.env);
+  }
+  return cachedEnv;
 }

@@ -2,9 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { createAuditLog } from "@/lib/audit";
-import { getEnv } from "@/lib/env";
 import { fail, ok } from "@/lib/http";
-import { sendReceiptEmail } from "@/lib/email/mailer";
 import { sendContactNotification } from "@/lib/email/mailer";
 
 const schema = z.object({
@@ -27,8 +25,6 @@ export async function POST(request: NextRequest) {
     details: parsed.data,
   });
 
-  const env = getEnv();
-  await sendReceiptEmail(env.SUPPORT_EMAIL, `CONTACT-${Date.now()}`);
   await sendContactNotification(parsed.data);
 
   return ok({ submitted: true });

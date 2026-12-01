@@ -150,14 +150,25 @@ export async function grantOrderAccess(
   if (!order) throw new Error("Order not found");
   if (order.status === "PAID") return order;
 
+  let transitionSucceeded = false;
+
   await db.$transaction(async (transaction) => {
-    await transaction.order.update({
-      where: { id: order.id },
+    const updateResult = await transaction.order.updateMany({
+      where: {
+        id: order.id,
+        status: { not: "PAID" },
+      },
       data: {
         status: "PAID",
         paymentVerifiedAt: new Date(),
       },
     });
+
+    if (updateResult.count === 0) {
+      return;
+    }
+
+    transitionSucceeded = true;
 
     await transaction.payment.updateMany({
       where: { orderId: order.id },
@@ -214,6 +225,10 @@ export async function grantOrderAccess(
     }
   });
 
+  if (!transitionSucceeded) {
+    return (await db.order.findUnique({ where: { id: orderId } })) || order;
+  }
+
   await createAuditLog({
     userId: order.userId,
     action: "order.paid",
@@ -224,5 +239,5 @@ export async function grantOrderAccess(
 
   await sendReceiptEmail(order.billingEmail, order.id);
 
-  return order;
+  return (await db.order.findUnique({ where: { id: orderId } })) || order;
 }
